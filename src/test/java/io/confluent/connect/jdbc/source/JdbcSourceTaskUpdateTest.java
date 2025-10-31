@@ -1071,7 +1071,8 @@ public class JdbcSourceTaskUpdateTest extends JdbcSourceTaskTestBase {
     task.start(taskConfig);
   }
 
-  private void startCustomTask(String bigIntTimestampColumn, String incrementingColumn, String query, Integer batchSize) {
+  private void startCustomTask(String bigIntTimestampColumn, String incrementingColumn, String query, Integer batchSize,
+                               String timestamp_granularity_config) {
     String mode = JdbcSourceConnectorConfig.MODE_TIMESTAMP_INCREMENTING;
 
     initializeTask();
@@ -1085,6 +1086,7 @@ public class JdbcSourceTaskUpdateTest extends JdbcSourceTaskTestBase {
     taskConfig.put(JdbcSourceConnectorConfig.TIMESTAMP_BIGINT_COLUMN_NAME_CONFIG, bigIntTimestampColumn);
     taskConfig.put(JdbcSourceConnectorConfig.INCREMENTING_COLUMN_NAME_CONFIG, incrementingColumn);
     taskConfig.put(JdbcSourceConnectorConfig.TIMESTAMP_DELAY_INTERVAL_MS_CONFIG, "0");
+    taskConfig.put(JdbcSourceConnectorConfig.TIMESTAMP_GRANULARITY_CONFIG, timestamp_granularity_config);
 
     if (batchSize != null) {
       taskConfig.put(JdbcSourceTaskConfig.BATCH_MAX_ROWS_CONFIG, batchSize.toString());
@@ -1287,7 +1289,7 @@ public class JdbcSourceTaskUpdateTest extends JdbcSourceTaskTestBase {
 
     long baseTimeMillis = System.currentTimeMillis();
 
-    startCustomTask("modified", "id", null, 10);
+    startCustomTask("modified", "id", null, 10, "MILLIS_LONG");
 
     int test_count = 99;
     for(int i=1; i <= test_count; i++) {

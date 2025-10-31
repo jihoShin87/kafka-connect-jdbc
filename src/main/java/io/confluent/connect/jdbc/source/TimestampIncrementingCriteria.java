@@ -246,28 +246,9 @@ public class TimestampIncrementingCriteria {
   ) {
     caseAdjustedTimestampColumns.computeIfAbsent(schema, this::findCaseSensitiveTimestampColumns);
     for (String timestampColumn : caseAdjustedTimestampColumns.get(schema)) {
-
-      Timestamp ts;
-      if (isBigIntTimestamp) {
-        Object value = record.get(timestampColumn);
-        if (value == null) {
-          continue;
-        }
-        if (value instanceof Long) {
-          // For BIGINT columns, the value is already in milliseconds
-          ts = new Timestamp((Long) value);
-        } else {
-          // For other types, use the configured timestamp granularity converter
-          ts = timestampGranularity.toTimestamp.apply(value, timeZone);
-        }
-        if (ts != null) {
-          return ts;
-        }
-      } else {
-        ts = timestampGranularity.toTimestamp.apply(record.get(timestampColumn), timeZone);
-        if (ts != null) {
-          return ts;
-        }
+      Timestamp ts = timestampGranularity.toTimestamp.apply(record.get(timestampColumn), timeZone);
+      if (ts != null) {
+        return ts;
       }
     }
     return null;
